@@ -1,12 +1,9 @@
-import { ArrowRightIcon, ClockIcon, TruckIcon } from '@phosphor-icons/react'
 import {
   formatEtaParts,
   formatRubles,
-  pluralizePositions,
   type OrderLine,
   type OrderSnapshot,
 } from '../../domain/order'
-import { Badge } from '../../shared/ui/badge'
 
 type ItemsTableProps = {
   lines: readonly OrderLine[]
@@ -19,30 +16,31 @@ export function ItemsTable({ lines, snapshot, isFiltered }: ItemsTableProps) {
     <div className="hidden overflow-x-auto md:block">
       <table className="w-full border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-line bg-subtle/70 text-xs font-medium text-ink-muted">
-            <th scope="col" className="w-12 py-3 pr-2 pl-5 font-medium">
+          <tr className="border-y border-line bg-subtle/80 text-xs font-medium text-ink-muted">
+            <th scope="col" className="w-10 py-2.5 pr-2 pl-3 font-medium">
               №
             </th>
-            <th scope="col" className="w-[29%] py-3 pr-5 font-medium">
-              В вашей заявке
+            <th scope="col" className="w-[30%] py-2.5 pr-6 font-medium">
+              В заявке
             </th>
-            <th scope="col" className="w-[31%] py-3 pr-5 font-medium">
+            <th scope="col" className="w-[32%] py-2.5 pr-6 font-medium">
               Предложение поставщика
             </th>
-            <th scope="col" className="w-[9%] py-3 pr-4 text-right font-medium">
+            <th scope="col" className="w-[8%] py-2.5 pr-4 text-right font-medium">
               Кол-во
             </th>
-            <th scope="col" className="w-[10%] py-3 pr-4 text-right font-medium">
+            <th scope="col" className="w-[10%] py-2.5 pr-4 text-right font-medium">
               Цена
             </th>
-            <th scope="col" className="w-[11%] py-3 pr-4 text-right font-medium">
+            <th scope="col" className="w-[11%] py-2.5 pr-4 text-right font-medium">
               Сумма
             </th>
-            <th scope="col" className="w-[10%] py-3 pr-5 text-right font-medium">
+            <th scope="col" className="w-[10%] py-2.5 pr-3 text-right font-medium">
               Отгрузка
             </th>
           </tr>
         </thead>
+
         <tbody className="divide-y divide-line">
           {lines.map((line) => {
             const isPending = line.status === 'pending'
@@ -51,87 +49,64 @@ export function ItemsTable({ lines, snapshot, isFiltered }: ItemsTableProps) {
             return (
               <tr
                 key={line.id}
-                className={`transition-colors ${
-                  isPending
-                    ? 'bg-pending-row shadow-[inset_3px_0_0_var(--pending-ink)]'
-                    : 'hover:bg-hover'
-                }`}
+                className={`transition-colors ${isPending ? 'bg-hover' : 'hover:bg-hover'}`}
               >
-                <td className="tabular py-4 pr-2 pl-5 align-top font-mono text-xs text-ink-muted">
+                <td className="tabular py-3.5 pr-2 pl-3 align-top font-mono text-xs text-ink-muted">
                   {String(line.id).padStart(2, '0')}
                 </td>
 
-                <td className="py-4 pr-5 align-top">
-                  <div className="font-medium leading-snug text-ink">{line.clientName}</div>
+                <td className="py-3.5 pr-6 align-top font-medium leading-snug text-ink">
+                  {line.clientName}
                 </td>
 
-                <td className="py-4 pr-5 align-top">
+                <td className="py-3.5 pr-6 align-top leading-snug">
                   {line.offer ? (
-                    <div className="space-y-1">
-                      <div className="flex items-start gap-2 text-ink-secondary">
-                        <ArrowRightIcon
-                          size={14}
-                          aria-hidden="true"
-                          className="mt-1 shrink-0 text-ink-muted"
-                        />
-                        <span className="leading-snug">{line.offer.name}</span>
-                      </div>
+                    <div>
+                      <span className="text-ink-secondary">{line.offer.name}</span>
                       {line.offer.sku && (
-                        <div className="pl-5.5">
-                          <span className="tabular inline-block rounded border border-line bg-subtle px-1.5 py-0.5 font-mono text-[11px] text-ink-muted">
-                            {line.offer.sku}
-                          </span>
-                        </div>
+                        <span className="tabular ml-2 font-mono text-[11px] text-ink-muted">
+                          {line.offer.sku}
+                        </span>
                       )}
                     </div>
                   ) : (
-                    <div className="space-y-1">
-                      <Badge tone="pending">
-                        <ClockIcon size={12} weight="bold" />
-                        Ожидает подбора
-                      </Badge>
-                      <p className="text-xs text-ink-muted">
-                        Уточняем наличие и цену у поставщика
-                      </p>
-                    </div>
+                    <span className="inline-flex items-center gap-2 text-[13px] font-medium text-pending-ink">
+                      <span aria-hidden="true" className="size-1.5 rounded-full bg-pending-dot" />
+                      Ожидает подбора
+                    </span>
                   )}
                 </td>
 
-                <td className="tabular py-4 pr-4 text-right align-top whitespace-nowrap text-ink">
+                <td className="tabular py-3.5 pr-4 text-right align-top whitespace-nowrap text-ink">
                   {line.quantity} {line.unit}
                 </td>
 
-                <td className="tabular py-4 pr-4 text-right align-top whitespace-nowrap">
+                <td className="tabular py-3.5 pr-4 text-right align-top whitespace-nowrap text-ink-secondary">
                   {line.offer ? (
-                    <span className="text-ink-secondary">
-                      {formatRubles(line.offer.unitPriceKopecks)}
-                    </span>
+                    formatRubles(line.offer.unitPriceKopecks)
                   ) : (
-                    <span className="text-xs text-pending-ink" aria-label="Цена уточняется">
-                      Уточняется
-                    </span>
-                  )}
-                </td>
-
-                <td className="tabular py-4 pr-4 text-right align-top whitespace-nowrap">
-                  {line.lineTotalKopecks !== null ? (
-                    <span className="font-semibold text-ink">
-                      {formatRubles(line.lineTotalKopecks)}
-                    </span>
-                  ) : (
-                    <span className="text-ink-muted" aria-label="Сумма будет после подбора">
+                    <span className="text-ink-muted" aria-label="Цена уточняется">
                       —
                     </span>
                   )}
                 </td>
 
-                <td className="py-4 pr-5 text-right align-top">
+                <td className="tabular py-3.5 pr-4 text-right align-top whitespace-nowrap">
+                  {line.lineTotalKopecks !== null ? (
+                    <span className="font-semibold text-ink">
+                      {formatRubles(line.lineTotalKopecks)}
+                    </span>
+                  ) : (
+                    <span className="text-ink-muted" aria-label="Сумма после подбора">
+                      —
+                    </span>
+                  )}
+                </td>
+
+                <td className="py-3.5 pr-3 text-right align-top">
                   {eta ? (
                     <div className="inline-flex flex-col items-end text-xs leading-snug">
-                      <span className="inline-flex items-center gap-1 font-medium text-ink-secondary whitespace-nowrap">
-                        <TruckIcon size={13} className="text-ink-muted" />
-                        {eta.primary}
-                      </span>
+                      <span className="whitespace-nowrap text-ink-secondary">{eta.primary}</span>
                       {eta.secondary && (
                         <span className="text-[11px] text-ink-muted">{eta.secondary}</span>
                       )}
@@ -148,34 +123,25 @@ export function ItemsTable({ lines, snapshot, isFiltered }: ItemsTableProps) {
         </tbody>
 
         <tfoot>
-          <tr className="border-t border-line bg-subtle/50">
-            <td colSpan={4} className="py-3.5 pr-4 pl-5 text-xs text-ink-muted">
-              {isFiltered ? (
-                <span>
-                  Показано {lines.length} из {snapshot.totalCount} · сумма относится ко всей заявке
-                </span>
-              ) : snapshot.pendingCount > 0 && snapshot.matchedCount > 0 ? (
-                <span>
-                  Оценено {snapshot.matchedCount} из {snapshot.totalCount} позиций ·{' '}
-                  {pluralizePositions(snapshot.pendingCount)} ожидает подбора
-                </span>
-              ) : snapshot.matchedCount === 0 ? (
-                <span>Все {snapshot.totalCount} позиций переданы в подбор</span>
-              ) : (
-                <span>Подобраны все {snapshot.totalCount} позиций заявки</span>
-              )}
+          <tr className="border-t border-line">
+            <td colSpan={4} className="py-4 pr-4 pl-3 text-xs text-ink-muted">
+              {isFiltered
+                ? `Показано ${lines.length} из ${snapshot.totalCount} · итог указан по всей заявке`
+                : snapshot.pendingCount > 0 && snapshot.matchedCount > 0
+                  ? `Оценено ${snapshot.matchedCount} из ${snapshot.totalCount} позиций`
+                  : `Всего позиций: ${snapshot.totalCount}`}
             </td>
-            <td colSpan={2} className="py-3.5 pr-4 text-right">
-              <div className="text-[11px] text-ink-muted">
+            <td colSpan={2} className="py-4 pr-4 text-right">
+              <span className="mr-3 text-xs text-ink-muted">
                 {snapshot.pendingCount > 0 && snapshot.matchedCount > 0
-                  ? 'Предварительный итог'
-                  : 'Итого по заявке'}
-              </div>
-              <div className="tabular text-base font-semibold text-ink">
+                  ? 'Предварительно'
+                  : 'Итого'}
+              </span>
+              <span className="tabular text-base font-semibold text-ink">
                 {snapshot.matchedCount > 0 ? formatRubles(snapshot.totalKopecks) : '—'}
-              </div>
+              </span>
             </td>
-            <td className="py-3.5 pr-5" />
+            <td className="py-4 pr-3" />
           </tr>
         </tfoot>
       </table>

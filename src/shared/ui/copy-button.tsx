@@ -19,7 +19,7 @@ export function CopyButton({ value, label, className = '' }: CopyButtonProps) {
       className={`pressable inline-flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-subtle hover:text-ink ${className}`}
     >
       {copied ? (
-        <CheckIcon size={13} weight="bold" className="animate-pop text-accent" />
+        <CheckIcon size={13} weight="bold" className="animate-pop text-ink" />
       ) : (
         <CopyIcon size={13} />
       )}

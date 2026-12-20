@@ -1,8 +1,8 @@
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes fade-up {
+  @keyframes fade-in {
     from {
-      opacity: 0.72;
-      transform: translateY(5px);
+      opacity: 0.78;
+      transform: translateY(3px);
     }
     to {
       opacity: 1;
@@ -12,11 +12,11 @@
 
   @keyframes arrow-download {
     28% {
-      transform: translateY(6px);
+      transform: translateY(5px);
       opacity: 0;
     }
     30% {
-      transform: translateY(-6px);
+      transform: translateY(-5px);
       opacity: 0;
     }
     78% {
@@ -27,12 +27,8 @@
 
   @keyframes pop-check {
     0% {
-      transform: scale(0.7);
+      transform: scale(0.75);
       opacity: 0;
-    }
-    65% {
-      transform: scale(1.1);
-      opacity: 1;
     }
     100% {
       transform: scale(1);
@@ -41,19 +37,15 @@
   }
 
   .animate-enter {
-    animation: fade-up 240ms var(--ease-out);
-  }
-
-  .animate-row {
-    animation: fade-up 200ms var(--ease-out);
+    animation: fade-in 200ms var(--ease-out);
   }
 
   .animate-download-arrow {
-    animation: arrow-download 520ms var(--ease-spring);
+    animation: arrow-download 480ms var(--ease-spring);
   }
 
   .animate-pop {
-    animation: pop-check 240ms var(--ease-spring);
+    animation: pop-check 180ms var(--ease-spring);
   }
 
   .pressable {
@@ -61,23 +53,16 @@
       background-color var(--dur-fast) ease,
       border-color var(--dur-fast) ease,
       color var(--dur-fast) ease,
-      transform var(--dur-fast) var(--ease-out),
-      box-shadow var(--dur-fast) ease;
+      transform var(--dur-fast) var(--ease-out);
   }
 
   .pressable:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(0.985);
   }
 
-  .segment-indicator {
+  .tab-underline {
     transition:
       transform var(--dur-base) var(--ease-out),
       width var(--dur-base) var(--ease-out);
-  }
-
-  .meter-cell {
-    transition:
-      background-color 260ms var(--ease-out),
-      transform 240ms var(--ease-spring);
   }
 }
