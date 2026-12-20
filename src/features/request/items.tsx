@@ -5,7 +5,8 @@ import {
   TruckIcon,
   XIcon,
 } from '@phosphor-icons/react'
-import { useRef, useState } from 'react'
+import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { lineTotal, money, type Line, type RequestView } from './request'
 
 const filters = [
@@ -22,6 +23,21 @@ function normalize(value: string) {
 
 export function Items({ view }: { view: RequestView }) {
   const [filter, setFilter] = useState<Filter>('all')
+  const filterBar = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const bar = filterBar.current!
+    const selected = bar.querySelector<HTMLElement>('[aria-pressed=true]')!
+    function positionIndicator() {
+      bar.style.setProperty('--tab-start', selected.offsetLeft + 'px')
+      bar.style.setProperty('--tab-width', selected.offsetWidth + 'px')
+    }
+    positionIndicator()
+    const observer = new ResizeObserver(positionIndicator)
+    observer.observe(bar)
+    observer.observe(selected)
+    return () => observer.disconnect()
+  }, [filter])
+
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const input = useRef<HTMLInputElement>(null)
@@ -49,7 +65,12 @@ export function Items({ view }: { view: RequestView }) {
   return (
     <section aria-label="Позиции заявки">
       <div className="toolbar" data-search={searchOpen || Boolean(query)}>
-        <div className="flex items-center gap-4 sm:gap-7" role="group" aria-label="Фильтр позиций">
+        <div
+          ref={filterBar}
+          className="filters relative flex items-center gap-4 sm:gap-7"
+          role="group"
+          aria-label="Фильтр позиций"
+        >
           {filters.map(({ id, label }) => (
             <button
               type="button"
@@ -67,38 +88,45 @@ export function Items({ view }: { view: RequestView }) {
         </div>
         <button
           type="button"
-          className="grid size-10 shrink-0 place-items-center min-[621px]:hidden"
+          className="open-search grid size-10 shrink-0 place-items-center min-[621px]:hidden"
           hidden={searchOpen || Boolean(query)}
           aria-label="Открыть поиск"
           ref={toggle}
           onClick={() => {
-            setSearchOpen(true)
-            requestAnimationFrame(() => input.current?.focus())
+            flushSync(() => setSearchOpen(true))
+            input.current?.focus()
           }}
         >
           <MagnifyingGlassIcon size={19} />
         </button>
-        <div className="search">
-          <label htmlFor="find-product" className="cursor-text">
-            <MagnifyingGlassIcon size={18} />
-          </label>
-          <input
-            id="find-product"
-            ref={input}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') closeSearch()
-            }}
-            aria-label="Поиск по товарам"
-            className="w-full min-w-0 text-main placeholder:text-muted focus-visible:outline-none"
-            placeholder="Поиск"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          {(query || searchOpen) && (
-            <button type="button" aria-label="Очистить поиск" onClick={closeSearch}>
-              <XIcon size={16} />
-            </button>
-          )}
+        <div className="search-wrap">
+          <div className="search">
+            <label htmlFor="find-product" className="cursor-text">
+              <MagnifyingGlassIcon size={18} />
+            </label>
+            <input
+              id="find-product"
+              ref={input}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') closeSearch()
+              }}
+              aria-label="Поиск по товарам"
+              className="w-full min-w-0 text-main placeholder:text-muted focus-visible:outline-none"
+              placeholder="Поиск"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            {(query || searchOpen) && (
+              <button
+                type="button"
+                className="clear-search"
+                aria-label="Очистить поиск"
+                onClick={closeSearch}
+              >
+                <XIcon size={16} />
+              </button>
+            )}
+          </div>
         </div>
       </div>
       <span className="sr-only" role="status">
@@ -117,14 +145,14 @@ export function Items({ view }: { view: RequestView }) {
               )}
             </tr>
           </thead>
-          <tbody role="rowgroup">
-            {lines.map((line) => (
-              <ProductRow key={line.id} line={line} />
+          <tbody key={lines.map((line) => line.id).join(',')} role="rowgroup">
+            {lines.map((line, index) => (
+              <ProductRow key={line.id} line={line} index={index} />
             ))}
           </tbody>
         </table>
       ) : (
-        <p className="border-b border-line py-10 text-center text-muted">
+        <p className="empty-results border-b border-line py-10 text-center text-muted">
           {term
             ? 'Ничего не найдено'
             : filter === 'pending'
@@ -136,14 +164,14 @@ export function Items({ view }: { view: RequestView }) {
   )
 }
 
-function ProductRow({ line }: { line: Line }) {
+function ProductRow({ line, index }: { line: Line; index: number }) {
   const { offer } = line
   const total = lineTotal(line)
   // The catalogue sheet has five columns and two rows in request ID order.
-  const index = line.id - 1
-  const imagePosition = `${(index % 5) * 25}% ${Math.floor(index / 5) * 100}%`
+  const tile = line.id - 1
+  const imagePosition = `${(tile % 5) * 25}% ${Math.floor(tile / 5) * 100}%`
   return (
-    <tr role="row" data-pending={!offer}>
+    <tr role="row" data-pending={!offer} style={{ '--index': index } as CSSProperties}>
       <td role="cell">
         <div className="product-name">
           <span

@@ -1,5 +1,5 @@
 import { CaretDownIcon, CheckIcon, DownloadSimpleIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { money, stages, type RequestView, type Stage } from './request'
 
 const stepLabels = {
@@ -20,6 +20,7 @@ type SummaryProps = { stage: Stage; view: RequestView }
 export function Summary({ stage, view }: SummaryProps) {
   const { invoice, matchedCount, lines, totalKopecks } = view
   const [expanded, setExpanded] = useState(false)
+  const [downloadCount, setDownloadCount] = useState(0)
   return (
     <section className="summary" aria-label="Сводка по заявке">
       <div>
@@ -48,8 +49,12 @@ export function Summary({ stage, view }: SummaryProps) {
           <CaretDownIcon size={16} weight="bold" />
         </span>
         <span className="meter" aria-hidden="true">
-          {lines.map((line) => (
-            <span key={line.id} data-matched={Boolean(line.offer)} />
+          {lines.map((line, index) => (
+            <span
+              key={line.id}
+              data-matched={Boolean(line.offer)}
+              style={{ '--index': index } as CSSProperties}
+            />
           ))}
         </span>
       </button>
@@ -64,39 +69,46 @@ export function Summary({ stage, view }: SummaryProps) {
             </div>
             <a
               className="download"
+              onClick={() => setDownloadCount((count) => count + 1)}
               href={`${import.meta.env.BASE_URL}materials/${invoice.filename}`}
               download={invoice.filename}
               title={`Учебный PDF № ${invoice.number}`}
             >
               Скачать счёт
-              <DownloadSimpleIcon weight="bold" size={18} />
+              <span key={downloadCount} className={downloadCount ? 'download-feedback' : undefined}>
+                <DownloadSimpleIcon weight="bold" size={18} />
+              </span>
             </a>
           </>
         ) : (
           <p className="text-sm text-muted">Счёт пока не выставлен</p>
         )}
       </div>
-      <div className="history" id="history" hidden={!expanded}>
-        <ol aria-label="Этапы обработки">
-          {stages.map((step, index) => {
-            const active = step === stage
-            const complete = index < stages.indexOf(stage) || stage === 'ready'
-            return (
-              <li key={step} aria-current={active ? 'step' : undefined}>
-                {complete ? (
-                  <CheckIcon weight="bold" size={16} />
-                ) : (
-                  <span aria-hidden="true">{index + 1}</span>
-                )}
-                {stepLabels[step]}
-                <span className="sr-only">
-                  {complete ? ' — завершено' : active ? ' — сейчас' : ' — далее'}
-                </span>
-              </li>
-            )
-          })}
-        </ol>
-        <p>{actions[stage]}</p>
+      <div className="history-wrap" id="history" aria-hidden={!expanded}>
+        <div className="overflow-hidden">
+          <div className="history">
+            <ol aria-label="Этапы обработки">
+              {stages.map((step, index) => {
+                const active = step === stage
+                const complete = index < stages.indexOf(stage) || stage === 'ready'
+                return (
+                  <li key={step} aria-current={active ? 'step' : undefined}>
+                    {complete ? (
+                      <CheckIcon weight="bold" size={16} />
+                    ) : (
+                      <span aria-hidden="true">{index + 1}</span>
+                    )}
+                    {stepLabels[step]}
+                    <span className="sr-only">
+                      {complete ? ' — завершено' : active ? ' — сейчас' : ' — далее'}
+                    </span>
+                  </li>
+                )
+              })}
+            </ol>
+            <p>{actions[stage]}</p>
+          </div>
+        </div>
       </div>
     </section>
   )

@@ -1,0 +1,148 @@
+/* Browsers with customizable selects keep native keyboard handling. */
+@supports (appearance: base-select) {
+  .demo-select select, .demo-select select::picker(select) {
+    appearance: base-select;
+  }
+  .demo-select select::picker(select) {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--canvas);
+    color: var(--main);
+    box-shadow: 0 8px 28px #0002;
+    padding: 5px;
+  }
+  .demo-select option {
+    border-radius: 6px;
+    padding: 10px;
+    cursor: pointer;
+  }
+  .demo-select option:is(:hover, :focus-visible) {
+    background: var(--surface);
+  }
+  .demo-select option:checked {
+    color: var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes enter {
+    from { opacity: .45; translate: 0 8px; }
+  }
+  @keyframes fill-segment {
+    from { scale: .2 1; opacity: .4; }
+  }
+  @keyframes drop-arrow {
+    28% { translate: 0 7px; opacity: 0; }
+    30% { translate: 0 -7px; opacity: 0; }
+    75% { translate: 0 1px; opacity: 1; }
+  }
+
+  .masthead, .summary, .toolbar, .empty-results {
+    animation: enter 360ms var(--out) backwards;
+  }
+  .toolbar { animation-delay: 50ms; }
+  .meter span[data-matched=true] {
+    transform-origin: left;
+    animation: fill-segment 300ms var(--spring) backwards;
+    animation-delay: calc(var(--index) * 28ms);
+  }
+  .products tbody tr {
+    animation: enter 300ms var(--out) backwards;
+    animation-delay: calc(var(--index) * 18ms);
+  }
+
+  button, .download, .demo-select {
+    transition: color var(--fast), background-color var(--fast), scale var(--base) var(--out);
+  }
+  button:active, .download:active, .demo-select:active {
+    scale: .965;
+    transition-duration: 90ms;
+  }
+  .progress svg, .payer-trigger svg, .demo-select svg, .close-dialog svg,
+  .clear-search svg, .open-search svg, .download svg, .product-photo {
+    transition: transform var(--base) var(--spring);
+  }
+  .payer-trigger:has(+ dialog[open]) svg, .demo-select:has(select:open) svg {
+    transform: rotate(180deg);
+  }
+  .download-feedback {
+    animation: drop-arrow 550ms var(--spring);
+  }
+  .filters::after {
+    transition: translate var(--base) var(--out), width var(--base) var(--out);
+  }
+  .search {
+    transition: box-shadow var(--fast), color var(--fast), padding-block var(--base) var(--out);
+  }
+  .open-search, .clear-search, .filter span {
+    animation: enter 220ms var(--out);
+  }
+  .history-wrap, .search-wrap {
+    transition: grid-template-rows var(--base) var(--out), opacity 220ms, visibility 0s;
+  }
+  .history-wrap[aria-hidden=true], .toolbar[data-search=false] .search-wrap {
+    transition-delay: 0s, 0s, var(--base);
+  }
+  .history-wrap[aria-hidden=false] li, .history-wrap[aria-hidden=false] p {
+    animation: enter var(--base) var(--out) backwards;
+  }
+  .history li:nth-child(2) { animation-delay: 35ms; }
+  .history li:nth-child(3) { animation-delay: 70ms; }
+  .history-wrap[aria-hidden=false] p { animation-delay: 95ms; }
+
+  @media (hover: hover) {
+    .products tbody tr { transition: background-color var(--fast); }
+    .products tbody tr:hover { background-color: var(--surface); }
+    .products tbody tr:hover .product-photo { transform: scale(1.09); }
+    .download:hover svg { transform: translateY(2px); }
+    .close-dialog:hover svg, .clear-search:hover svg { transform: rotate(90deg); }
+    .open-search:hover svg { transform: scale(1.12); }
+  }
+
+  /* Keep the native dialog in the top layer while the exit finishes. */
+  dialog {
+    --closed-dialog: translateY(12px) scale(.97);
+    --opening-dialog: translateY(22px) scale(.96);
+    opacity: 0;
+    transform: var(--closed-dialog);
+    transition: opacity var(--fast), transform var(--fast) ease-in,
+      display var(--fast) allow-discrete, overlay var(--fast) allow-discrete;
+  }
+  @media (max-width: 620px) {
+    dialog {
+      --closed-dialog: translateY(100%);
+      --opening-dialog: translateY(100%);
+    }
+  }
+  dialog[open] {
+    opacity: 1;
+    transform: none;
+    transition: opacity var(--fast), transform var(--sheet) var(--out);
+  }
+  dialog::backdrop {
+    opacity: 0;
+    transition: opacity var(--fast), display var(--fast) allow-discrete,
+      overlay var(--fast) allow-discrete;
+  }
+  dialog[open]::backdrop { opacity: 1; }
+  @starting-style {
+    dialog[open] { opacity: 0; transform: var(--opening-dialog); }
+    dialog[open]::backdrop { opacity: 0; }
+  }
+  @supports (appearance: base-select) {
+    .demo-select select::picker(select) {
+      opacity: 0;
+      transform: translateY(5px) scale(.98);
+      transition: opacity var(--fast), transform 260ms var(--out),
+        display var(--fast) allow-discrete, overlay var(--fast) allow-discrete;
+    }
+    .demo-select select:open::picker(select) {
+      opacity: 1;
+      transform: none;
+    }
+    @starting-style {
+      .demo-select select:open::picker(select) { opacity: 0; transform: translateY(6px) scale(.96); }
+    }
+    .demo-select option { transition: background-color var(--fast), color var(--fast); }
+  }
+}

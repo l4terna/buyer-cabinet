@@ -23,9 +23,9 @@ export function RequestPage() {
         <span className="wordmark" role="img" aria-label="Створ" />
         <Payer buyer={view.buyer} />
       </header>
-      <main id="main">
+      <main id="main" key={stage}>
         <Summary stage={stage} view={view} />
-        <Items key={stage} view={view} />
+        <Items view={view} />
       </main>
       <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-6 text-[13px] text-muted">
         <p>{view.invoice ? 'Учебный счёт. Оплата не требуется.' : 'Учебная заявка'}</p>
@@ -38,7 +38,7 @@ export function RequestPage() {
 function DemoSelect({ stage }: { stage: Stage }) {
   const navigate = useNavigate({ from: '/' })
   return (
-    <label className="relative flex min-h-11 items-center gap-1.5 hover:text-accent">
+    <label className="demo-select relative flex min-h-11 items-center gap-1.5 hover:text-accent">
       Демо · {demoOptions[stage]} <CaretDownIcon />
       <select
         aria-label="Сценарий демо"

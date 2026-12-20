@@ -17,7 +17,7 @@ export function Dialog({ title, trigger, children }: DialogProps) {
         type="button"
         aria-haspopup="dialog"
         aria-label={title}
-        className="flex min-h-11 items-center gap-2 font-medium hover:text-accent"
+        className="payer-trigger flex min-h-11 items-center gap-2 font-medium hover:text-accent"
         onClick={() => ref.current?.showModal()}
       >
         {trigger}
@@ -25,7 +25,7 @@ export function Dialog({ title, trigger, children }: DialogProps) {
       <dialog
         ref={ref}
         aria-labelledby={titleId}
-        className="m-auto w-[min(420px,calc(100%-32px))] rounded-panel bg-canvas text-main shadow-xl backdrop:bg-black/35"
+        className="m-auto w-[min(420px,calc(100%-32px))] rounded-panel bg-canvas text-main shadow-xl backdrop:bg-black/35 max-[620px]:mt-auto max-[620px]:mb-0 max-[620px]:w-full max-[620px]:max-w-full max-[620px]:rounded-b-none max-[620px]:pb-[env(safe-area-inset-bottom)]"
         onClick={(event) => {
           if (event.target === event.currentTarget) ref.current?.close()
         }}
@@ -37,7 +37,7 @@ export function Dialog({ title, trigger, children }: DialogProps) {
             </h2>
             <button
               type="button"
-              className="grid size-9 place-items-center text-muted hover:text-main"
+              className="close-dialog grid size-9 place-items-center text-muted hover:text-main"
               aria-label="Закрыть"
               onClick={() => ref.current?.close()}
             >
