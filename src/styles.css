@@ -164,6 +164,9 @@
     gap: clamp(22px, 2.6vw, 36px);
     justify-content: end;
   }
+  .invoice .summary-note {
+    font-size: 13px;
+  }
   .invoice strong {
     font-size: clamp(30px, 2.7vw, 38px);
   }
@@ -261,10 +264,17 @@
   .products :is(th, td):last-child {
     padding-right: 14px;
   }
+  .shipping {
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+    text-wrap: balance;
+    font-size: 13px;
+  }
   .products td:nth-child(5) {
     font-weight: 600;
   }
-  .products td:nth-child(n + 3) {
+  .products td:nth-child(n + 3):not(:last-child) {
     white-space: nowrap;
   }
   .product-name {

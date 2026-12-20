@@ -1,6 +1,6 @@
 import { CaretDownIcon, CheckIcon, DownloadSimpleIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { date, money, stages, type RequestView, type Stage } from './request'
+import { money, stages, type RequestView, type Stage } from './request'
 
 const stepLabels = {
   received: 'Заявка получена',
@@ -10,7 +10,8 @@ const stepLabels = {
 
 const actions = {
   received: 'Проверяем список. Подтверждать заявку не нужно.',
-  matching: 'Ждём цену на пломбы от поставщика. Подтверждать заявку пока не нужно.',
+  matching:
+    'Уточняем цену тройника DN160/110. После подбора сумма может измениться. Подтверждение пока не требуется.',
   ready: 'Сверьте товары и сроки отгрузки со своей заявкой.',
 }
 
@@ -23,9 +24,12 @@ export function Summary({ stage, view }: SummaryProps) {
     <section className="summary" aria-label="Сводка по заявке">
       <div>
         <h1>Заявка № {view.number}</h1>
-        <time dateTime={view.receivedAt} className="summary-note">
-          {date(view.receivedAt)}
-        </time>
+        {invoice && (
+          <p className="summary-note">
+            Счёт № {invoice.number}
+            {view.paymentStatus === 'unpaid' && ' · Не оплачен'}
+          </p>
+        )}
       </div>
       <button
         type="button"
@@ -54,13 +58,15 @@ export function Summary({ stage, view }: SummaryProps) {
           <>
             <div>
               <strong>{money(totalKopecks)}</strong>
-              <p className="summary-note">{stage === 'ready' ? 'Итого' : 'Без учёта пломб'}</p>
+              <p className="summary-note">
+                {stage === 'ready' ? 'Итого' : 'Без тройника DN160/110'}
+              </p>
             </div>
             <a
               className="download"
-              href={`${import.meta.env.BASE_URL}invoices/${invoice.file}`}
-              download={invoice.file}
-              title={`Учебный PDF № ${invoice.number} от ${date(invoice.date)}`}
+              href={`${import.meta.env.BASE_URL}materials/${invoice.filename}`}
+              download={invoice.filename}
+              title={`Учебный PDF № ${invoice.number}`}
             >
               Скачать счёт
               <DownloadSimpleIcon weight="bold" size={18} />

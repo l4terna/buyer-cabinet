@@ -28,11 +28,7 @@ export function RequestPage() {
         <Items key={stage} view={view} />
       </main>
       <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-6 text-[13px] text-muted">
-        <p>
-          {view.invoice
-            ? `Учебный счёт № ${view.invoice.number}. Оплата не требуется.`
-            : 'Учебная заявка'}
-        </p>
+        <p>{view.invoice ? 'Учебный счёт. Оплата не требуется.' : 'Учебная заявка'}</p>
         <DemoSelect stage={stage} />
       </footer>
     </div>
@@ -85,8 +81,12 @@ function Payer({ buyer }: { buyer: RequestView['buyer'] }) {
           <dd>{buyer.kpp}</dd>
         </div>
         <div className="pt-3">
-          <dt className="mb-1 text-muted">Юридический адрес</dt>
+          <dt className="mb-1 text-muted">Адрес</dt>
           <dd>{buyer.address}</dd>
+        </div>
+        <div className="mt-3 pt-3">
+          <dt className="mb-1 text-muted">Электронная почта</dt>
+          <dd>{buyer.email}</dd>
         </div>
       </dl>
     </Dialog>

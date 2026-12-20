@@ -1,14 +1,16 @@
-import data from './request.json'
+import order from './order.json'
+import example from './ready-example.json'
 
 export const stages = ['received', 'matching', 'ready'] as const
-export type Stage = typeof stages[number]
+export type Stage = (typeof stages)[number]
 export const defaultStage: Stage = 'matching'
+
+type Item = (typeof order.items)[number]
 
 type Offer = {
   name: string
   unitPriceKopecks: number
   shipping: string | null
-  availableIn: Exclude<Stage, 'received'>
 }
 
 export type Line = {
@@ -19,72 +21,58 @@ export type Line = {
   offer: Offer | null
 }
 
-type Invoice = {
-  number: string
-  date: string
-  file: string
-}
-
-const request: {
-  number: string
-  receivedAt: string
-  buyer: typeof data.buyer
-  lines: Line[]
-  invoices: Partial<Record<Stage, Invoice>>
-} = {
-  ...data,
-  lines: data.lines.map(line => {
-    const availableIn = parseStage(line.offer.availableIn)
-    if (availableIn !== 'matching' && availableIn !== 'ready') {
-      throw new Error(`Invalid offer stage for line ${line.id}`)
-    }
-    return { ...line, offer: { ...line.offer, availableIn } }
-  }),
-}
-
 export function parseStage(value: string | null): Stage | undefined {
-  return stages.find(stage => stage === value)
+  return stages.find((stage) => stage === value)
+}
+
+function offerAt(item: Item, stage: Stage): Offer | null {
+  if (stage === 'received') return null
+  const source = stage === 'ready' && item.id === example.itemId ? example : item
+  if (source.supplierName === null || source.unitPriceKopecks === null) return null
+  return {
+    name: source.supplierName,
+    unitPriceKopecks: source.unitPriceKopecks,
+    shipping: source.shippingEta,
+  }
 }
 
 export function lineTotal(line: Line): number | null {
   return line.offer ? line.quantity * line.offer.unitPriceKopecks : null
 }
 
-export function snapshot(stage: Stage) {
-  const stageIndex = stages.indexOf(stage)
-  const lines = request.lines.map<Line>(line => ({
-    ...line,
-    offer: line.offer && stages.indexOf(line.offer.availableIn) <= stageIndex ? line.offer : null,
-  }))
-  const matchedCount = lines.filter(line => line.offer !== null).length
-  const totalKopecks = lines.reduce((total, line) => total + (lineTotal(line) ?? 0), 0)
-  return { ...request, lines, matchedCount, totalKopecks, invoice: request.invoices[stage] }
+const invoices = {
+  received: null,
+  matching: order.invoice,
+  ready: example.invoice,
 }
 
-const wholeRubles = new Intl.NumberFormat('ru-RU', {
-  style: 'currency',
-  currency: 'RUB',
-  maximumFractionDigits: 0,
-})
+export function snapshot(stage: Stage) {
+  const lines = order.items.map<Line>((item) => ({
+    id: item.id,
+    requested: item.clientName,
+    quantity: item.quantity,
+    unit: item.unit,
+    offer: offerAt(item, stage),
+  }))
+  return {
+    number: order.number,
+    buyer: order.payer,
+    lines,
+    matchedCount: lines.filter((line) => line.offer).length,
+    totalKopecks: lines.reduce((total, line) => total + (lineTotal(line) ?? 0), 0),
+    invoice: invoices[stage],
+    paymentStatus: order.paymentStatus,
+  }
+}
 
-const fractionalRubles = new Intl.NumberFormat('ru-RU', {
+const rubles = new Intl.NumberFormat('ru-RU', {
   style: 'currency',
-  currency: 'RUB',
-})
-
-const dateFormat = new Intl.DateTimeFormat('ru-RU', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
+  currency: order.currency,
+  minimumFractionDigits: 0,
 })
 
 export function money(kopecks: number) {
-  return (kopecks % 100 === 0 ? wholeRubles : fractionalRubles).format(kopecks / 100)
-}
-
-export function date(value: string) {
-  return dateFormat.format(new Date(value)).replace(/\s*г\.$/, '')
+  return rubles.format(kopecks / 100)
 }
 
 export type RequestView = ReturnType<typeof snapshot>

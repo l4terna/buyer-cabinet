@@ -177,7 +177,15 @@ function ProductRow({ line }: { line: Line }) {
       <td role="cell">{total === null ? '—' : money(total)}</td>
       <td role="cell">
         <TruckIcon className="mobile" size={16} aria-label="Отгрузка" />
-        {offer ? (offer.shipping ?? 'Уточняется') : '—'}
+        {offer?.shipping ? (
+          <span className="shipping">
+            {offer.shipping.replace('-', '–').replace('рабочих', 'раб.')}
+          </span>
+        ) : offer ? (
+          'Уточняется'
+        ) : (
+          '—'
+        )}
       </td>
     </tr>
   )
