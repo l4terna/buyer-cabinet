@@ -1,9 +1,5 @@
-import {
-  CheckCircleIcon,
-  CircleIcon,
-  CircleDashedIcon,
-  DownloadSimpleIcon,
-} from '@phosphor-icons/react'
+import { CaretDownIcon, CheckIcon, DownloadSimpleIcon } from '@phosphor-icons/react'
+import { useState } from 'react'
 import { date, money, stages, type RequestView, type Stage } from './request'
 
 const stepLabels = {
@@ -12,80 +8,89 @@ const stepLabels = {
   ready: 'Предложение готово',
 }
 
-function Stepper({ stage }: { stage: Stage }) {
-  const current = stages.indexOf(stage)
-  return (
-    <ol aria-label="Этапы обработки" className="steps">
-      {stages.map((step, index) => {
-        const done = index < current || stage === 'ready'
-        const active = step === stage
-        const Icon = done ? CheckCircleIcon : active ? CircleDashedIcon : CircleIcon
-        return (
-          <li key={step} aria-current={active ? 'step' : undefined}>
-            <Icon
-              size={21}
-              weight={done ? 'fill' : 'regular'}
-              className={done || active ? 'text-accent' : 'text-subtle'}
-            />
-            <span
-              className={active ? 'font-semibold text-accent' : done ? 'text-main' : 'text-muted'}
-            >
-              {stepLabels[step]}
-            </span>
-            <span className="sr-only">
-              {done ? ' — завершено' : active ? ' — сейчас' : ' — далее'}
-            </span>
-          </li>
-        )
-      })}
-    </ol>
-  )
+const actions = {
+  received: 'Проверяем список. Подтверждать заявку не нужно.',
+  matching: 'Ждём цену на пломбы от поставщика. Подтверждать заявку пока не нужно.',
+  ready: 'Сверьте товары и сроки отгрузки со своей заявкой.',
 }
 
-function Progress({ stage, view }: { stage: Stage; view: RequestView }) {
-  if (stage === 'received') return 'Проверяем список перед подбором. Пока ничего делать не нужно.'
-  if (stage === 'ready') return 'Все позиции подобраны. Проверьте цены и сроки отгрузки.'
-  return (
-    <>
-      Подобрано {view.matchedCount} из {view.lines.length} позиций. Пока ничего делать не нужно.
-    </>
-  )
-}
+type SummaryProps = { stage: Stage; view: RequestView }
 
-export function Summary({ stage, view }: { stage: Stage; view: RequestView }) {
-  const { invoice, totalKopecks } = view
+export function Summary({ stage, view }: SummaryProps) {
+  const { invoice, matchedCount, lines, totalKopecks } = view
+  const [expanded, setExpanded] = useState(false)
   return (
-    <section aria-label="Обработка заявки и счёт" className="summary rounded-panel bg-surface">
+    <section className="summary" aria-label="Сводка по заявке">
       <div>
-        <Stepper stage={stage} />
-        <p className="mt-3 text-sm text-muted" role="status">
-          <Progress stage={stage} view={view} />
-        </p>
+        <h1>Заявка № {view.number}</h1>
+        <time dateTime={view.receivedAt} className="summary-note">
+          {date(view.receivedAt)}
+        </time>
       </div>
+      <button
+        type="button"
+        className="progress"
+        aria-expanded={expanded}
+        aria-controls="history"
+        onClick={() => setExpanded(!expanded)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setExpanded(false)
+        }}
+      >
+        <span className="flex items-center justify-between gap-3">
+          {stage === 'matching'
+            ? `Подобрано ${matchedCount} из ${lines.length}`
+            : stepLabels[stage]}
+          <CaretDownIcon size={16} weight="bold" />
+        </span>
+        <span className="meter" aria-hidden="true">
+          {lines.map((line) => (
+            <span key={line.id} data-matched={Boolean(line.offer)} />
+          ))}
+        </span>
+      </button>
       <div className="invoice">
         {invoice ? (
           <>
             <div>
-              <p className="text-[26px] leading-tight font-semibold tracking-[-.035em] tabular-nums">
-                {money(totalKopecks)}
-              </p>
-              <p className="mt-1 text-[13px] text-muted">
-                {stage === 'ready' ? 'Итого по заявке' : 'Сумма может измениться'}
-              </p>
+              <strong>{money(totalKopecks)}</strong>
+              <p className="summary-note">{stage === 'ready' ? 'Итого' : 'Без учёта пломб'}</p>
             </div>
             <a
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[11px] bg-button px-4 text-sm font-semibold whitespace-nowrap text-white transition hover:brightness-95 active:scale-[.98]"
+              className="download"
               href={`${import.meta.env.BASE_URL}invoices/${invoice.file}`}
               download={invoice.file}
-              title={`Учебный PDF № ${invoice.number} от ${date(invoice.date)}. Оплата не требуется`}
+              title={`Учебный PDF № ${invoice.number} от ${date(invoice.date)}`}
             >
-              <DownloadSimpleIcon weight="bold" size={19} />
               Скачать счёт
+              <DownloadSimpleIcon weight="bold" size={18} />
             </a>
           </>
         ) : (
-          <p className="text-sm text-muted">Счёт появится после расчёта стоимости</p>
+          <p className="text-sm text-muted">Счёт пока не выставлен</p>
         )}
+      </div>
+      <div className="history" id="history" hidden={!expanded}>
+        <ol aria-label="Этапы обработки">
+          {stages.map((step, index) => {
+            const active = step === stage
+            const complete = index < stages.indexOf(stage) || stage === 'ready'
+            return (
+              <li key={step} aria-current={active ? 'step' : undefined}>
+                {complete ? (
+                  <CheckIcon weight="bold" size={16} />
+                ) : (
+                  <span aria-hidden="true">{index + 1}</span>
+                )}
+                {stepLabels[step]}
+                <span className="sr-only">
+                  {complete ? ' — завершено' : active ? ' — сейчас' : ' — далее'}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+        <p>{actions[stage]}</p>
       </div>
     </section>
   )

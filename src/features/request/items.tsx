@@ -2,9 +2,10 @@ import {
   ArrowBendDownRightIcon,
   ClockIcon,
   MagnifyingGlassIcon,
+  TruckIcon,
   XIcon,
 } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { lineTotal, money, type Line, type RequestView } from './request'
 
 const filters = [
@@ -22,6 +23,17 @@ function normalize(value: string) {
 export function Items({ view }: { view: RequestView }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+  function closeSearch() {
+    setQuery('')
+    setSearchOpen(false)
+    requestAnimationFrame(() => {
+      if (toggle.current?.offsetWidth) toggle.current.focus()
+      else input.current?.focus()
+    })
+  }
   const term = normalize(query)
   const results = view.lines.filter(
     (line) =>
@@ -35,8 +47,8 @@ export function Items({ view }: { view: RequestView }) {
   const lines = groups[filter]
 
   return (
-    <section aria-label="Позиции заявки" className="mt-6 sm:mt-8">
-      <div className="toolbar">
+    <section aria-label="Позиции заявки">
+      <div className="toolbar" data-search={searchOpen || Boolean(query)}>
         <div className="flex items-center gap-4 sm:gap-7" role="group" aria-label="Фильтр позиций">
           {filters.map(({ id, label }) => (
             <button
@@ -46,21 +58,44 @@ export function Items({ view }: { view: RequestView }) {
               aria-pressed={filter === id}
               onClick={() => setFilter(id)}
             >
-              {label} <span>{groups[id].length}</span>
+              {label}{' '}
+              {id === 'pending' && groups.pending.length > 0 && (
+                <span className="text-[13px] text-accent">{groups.pending.length}</span>
+              )}
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          className="grid size-10 shrink-0 place-items-center min-[621px]:hidden"
+          hidden={searchOpen || Boolean(query)}
+          aria-label="Открыть поиск"
+          ref={toggle}
+          onClick={() => {
+            setSearchOpen(true)
+            requestAnimationFrame(() => input.current?.focus())
+          }}
+        >
+          <MagnifyingGlassIcon size={19} />
+        </button>
         <div className="search">
-          <MagnifyingGlassIcon size={18} />
+          <label htmlFor="find-product" className="cursor-text">
+            <MagnifyingGlassIcon size={18} />
+          </label>
           <input
+            id="find-product"
+            ref={input}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') closeSearch()
+            }}
             aria-label="Поиск по товарам"
             className="w-full min-w-0 text-main placeholder:text-muted focus-visible:outline-none"
-            placeholder="Найти товар"
+            placeholder="Поиск"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          {query && (
-            <button type="button" aria-label="Очистить поиск" onClick={() => setQuery('')}>
+          {(query || searchOpen) && (
+            <button type="button" aria-label="Очистить поиск" onClick={closeSearch}>
               <XIcon size={16} />
             </button>
           )}
@@ -91,22 +126,11 @@ export function Items({ view }: { view: RequestView }) {
       ) : (
         <p className="border-b border-line py-10 text-center text-muted">
           {term
-            ? 'По этому запросу товаров нет'
+            ? 'Ничего не найдено'
             : filter === 'pending'
               ? 'Все позиции подобраны'
               : 'Пока нет предложений'}
         </p>
-      )}
-      {view.invoice && (
-        <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2 text-sm text-muted">
-          <p>Учебный счёт № {view.invoice.number} · Оплата не требуется</p>
-          <p className="flex items-baseline gap-4">
-            {view.matchedCount < view.lines.length ? 'За подобранные позиции' : 'Итого по заявке'}
-            <strong className="text-xl font-semibold tracking-tight text-main tabular-nums">
-              {money(view.totalKopecks)}
-            </strong>
-          </p>
-        </div>
       )}
     </section>
   )
@@ -119,7 +143,7 @@ function ProductRow({ line }: { line: Line }) {
   const index = line.id - 1
   const imagePosition = `${(index % 5) * 25}% ${Math.floor(index / 5) * 100}%`
   return (
-    <tr role="row">
+    <tr role="row" data-pending={!offer}>
       <td role="cell">
         <div className="product-name">
           <span
@@ -144,19 +168,15 @@ function ProductRow({ line }: { line: Line }) {
         )}
       </td>
       <td role="cell">
-        <span className="mobile">Кол-во</span>
         {line.quantity} {line.unit}
       </td>
       <td role="cell">
-        <span className="mobile">Цена</span>
+        {offer && <span className="mobile">×</span>}
         {offer ? money(offer.unitPriceKopecks) : '—'}
       </td>
+      <td role="cell">{total === null ? '—' : money(total)}</td>
       <td role="cell">
-        <span className="mobile">Сумма</span>
-        {total === null ? '—' : money(total)}
-      </td>
-      <td role="cell">
-        <span className="mobile">Отгрузка</span>
+        <TruckIcon className="mobile" size={16} aria-label="Отгрузка" />
         {offer ? (offer.shipping ?? 'Уточняется') : '—'}
       </td>
     </tr>
