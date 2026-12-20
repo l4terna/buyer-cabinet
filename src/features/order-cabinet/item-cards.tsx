@@ -1,18 +1,36 @@
+import type { CSSProperties } from 'react'
 import { formatEtaParts, formatRubles, type OrderLine } from '../../domain/order'
 
 type ItemCardsProps = {
   lines: readonly OrderLine[]
+  cascadeKey: string
+  isInitialLoad: boolean
 }
 
-export function ItemCards({ lines }: ItemCardsProps) {
+export function ItemCards({ lines, cascadeKey, isInitialLoad }: ItemCardsProps) {
+  const cascadeBase = isInitialLoad ? '115ms' : '0ms'
+  const cellAnimClass = isInitialLoad ? '' : 'animate-cell-change'
+
   return (
-    <ul className="divide-y divide-line border-t border-line md:hidden" aria-label="Позиции заявки">
-      {lines.map((line) => {
+    <ul
+      key={cascadeKey}
+      style={{ '--cascade-base': cascadeBase } as CSSProperties}
+      className="divide-y divide-line border-t border-line md:hidden"
+      aria-label="Позиции заявки"
+    >
+      {lines.map((line, index) => {
         const isPending = line.status === 'pending'
         const eta = line.offer?.shippingEta ? formatEtaParts(line.offer.shippingEta) : null
+        const offerKey = `${line.status}-${line.offer?.sku ?? 'none'}`
 
         return (
-          <li key={line.id} className={`py-4 ${isPending ? 'bg-hover px-2 -mx-2 rounded-lg' : ''}`}>
+          <li
+            key={line.id}
+            style={{ '--row-index': index } as CSSProperties}
+            className={`card-enter py-4 transition-colors ${
+              isPending ? 'bg-hover px-2 -mx-2 rounded-lg' : ''
+            }`}
+          >
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-baseline gap-2">
                 <span className="tabular font-mono text-xs text-ink-muted">
@@ -25,7 +43,7 @@ export function ItemCards({ lines }: ItemCardsProps) {
               </span>
             </div>
 
-            <div className="mt-1.5 pl-6">
+            <div key={offerKey} className={`${cellAnimClass} mt-1.5 pl-6`}>
               {line.offer ? (
                 <p className="text-[13px] leading-snug text-ink-secondary">
                   {line.offer.name}

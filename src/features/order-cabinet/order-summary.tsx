@@ -81,9 +81,9 @@ export function OrderSummary({ snapshot, onStageSelect }: OrderSummaryProps) {
   const activeIndex = PROCESSING_STAGES.indexOf(stage)
 
   return (
-    <section aria-label="Сводка по заявке" className="animate-enter">
+    <section aria-label="Сводка по заявке">
       {/* Row 1: Order & Payer on left, Total & Invoice PDF on right */}
-      <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
+      <div className="enter-hero flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
         <div className="min-w-0">
           <h1 className="tabular text-[28px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[32px]">
             Заявка № {snapshot.number}
@@ -174,7 +174,7 @@ export function OrderSummary({ snapshot, onStageSelect }: OrderSummaryProps) {
       </div>
 
       {/* Row 2: Single interactive lifecycle stepper + separate payment status */}
-      <div className="mt-7 border-y border-line py-4">
+      <div className="enter-stepper mt-7 border-y border-line py-4">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <ol
             ref={stepperRef}

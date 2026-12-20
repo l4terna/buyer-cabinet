@@ -5,7 +5,7 @@ export function CabinetHeader() {
   const { theme, toggleTheme } = useTheme()
 
   return (
-    <header className="border-b border-line bg-canvas">
+    <header className="enter-header border-b border-line bg-canvas">
       <div className="mx-auto flex h-12 max-w-[1120px] items-center justify-between px-4 sm:px-6">
         <span className="text-sm font-semibold tracking-tight text-ink">Кабинет покупателя</span>
 

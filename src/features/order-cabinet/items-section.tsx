@@ -13,6 +13,8 @@ const FILTER_TABS: readonly { id: LineFilter; label: string }[] = [
 export function ItemsSection({ snapshot }: { snapshot: OrderSnapshot }) {
   const [filter, setFilter] = useState<LineFilter>('all')
   const [query, setQuery] = useState('')
+  const [hasInteracted, setHasInteracted] = useState(false)
+  const initialStageRef = useRef(snapshot.stage)
   const inputRef = useRef<HTMLInputElement>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
   const lineRef = useRef<HTMLSpanElement>(null)
@@ -58,10 +60,12 @@ export function ItemsSection({ snapshot }: { snapshot: OrderSnapshot }) {
   }, [])
 
   const isFiltered = filter !== 'all' || query.trim().length > 0
+  const isInitialLoad = !hasInteracted && snapshot.stage === initialStageRef.current
+  const cascadeKey = filter
 
   return (
     <section aria-label="Товарные позиции заявки" className="mt-7">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <div className="enter-toolbar flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div
           ref={tabsRef}
           role="group"
@@ -81,14 +85,17 @@ export function ItemsSection({ snapshot }: { snapshot: OrderSnapshot }) {
                 key={id}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setFilter(id)}
+                onClick={() => {
+                  setHasInteracted(true)
+                  setFilter(id)
+                }}
                 className={`pressable flex items-center gap-1.5 pb-3 text-sm font-medium whitespace-nowrap ${
                   active ? 'text-ink' : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 <span>{label}</span>
                 <span
-                  className={`tabular text-xs ${
+                  className={`tabular text-xs transition-colors duration-200 ${
                     id === 'pending' && count > 0 ? 'text-pending-ink' : 'text-ink-muted'
                   }`}
                 >
@@ -109,7 +116,10 @@ export function ItemsSection({ snapshot }: { snapshot: OrderSnapshot }) {
             ref={inputRef}
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setHasInteracted(true)
+              setQuery(event.target.value)
+            }}
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
                 setQuery('')
@@ -141,12 +151,15 @@ export function ItemsSection({ snapshot }: { snapshot: OrderSnapshot }) {
       </span>
 
       {visible.length > 0 ? (
-        <div key={`${snapshot.stage}-${filter}`} className="animate-list">
-          <ItemsTable lines={visible} />
-          <ItemCards lines={visible} />
-        </div>
+        <>
+          <ItemsTable lines={visible} cascadeKey={cascadeKey} isInitialLoad={isInitialLoad} />
+          <ItemCards lines={visible} cascadeKey={cascadeKey} isInitialLoad={isInitialLoad} />
+        </>
       ) : (
-        <div key={`${snapshot.stage}-${filter}-empty`} className="animate-swap border-y border-line py-12 text-center text-sm text-ink-muted">
+        <div
+          key={`${snapshot.stage}-${filter}-empty`}
+          className="animate-swap border-y border-line py-12 text-center text-sm text-ink-muted"
+        >
           <p>
             {query.trim()
               ? 'Ничего не найдено'
@@ -158,6 +171,7 @@ export function ItemsSection({ snapshot }: { snapshot: OrderSnapshot }) {
             <button
               type="button"
               onClick={() => {
+                setHasInteracted(true)
                 setFilter('all')
                 setQuery('')
               }}

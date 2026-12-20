@@ -1,8 +1,30 @@
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes page-enter {
+  @keyframes reveal-down {
     from {
-      opacity: 0.65;
-      transform: translateY(6px);
+      opacity: 0.3;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes reveal-up {
+    from {
+      opacity: 0.2;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes row-cascade {
+    from {
+      opacity: 0.08;
+      transform: translateY(10px);
     }
     to {
       opacity: 1;
@@ -12,8 +34,8 @@
 
   @keyframes soft-swap {
     from {
-      opacity: 0.35;
-      transform: translateY(4px);
+      opacity: 0.25;
+      transform: translateY(5px);
     }
     to {
       opacity: 1;
@@ -21,9 +43,9 @@
     }
   }
 
-  @keyframes list-swap {
+  @keyframes cell-reveal {
     from {
-      opacity: 0.6;
+      opacity: 0.2;
       transform: translateY(4px);
     }
     to {
@@ -97,28 +119,55 @@
       color 280ms var(--ease-out);
   }
 
-  .animate-enter {
-    animation: page-enter 380ms var(--ease-out);
+  /* Choreographed initial page load (14 total layers, 60/120fps) */
+  .enter-header {
+    animation: reveal-down 300ms var(--ease-out) backwards;
+  }
+
+  .enter-hero {
+    animation: reveal-up 360ms var(--ease-out) 25ms backwards;
+  }
+
+  .enter-stepper {
+    animation: reveal-up 360ms var(--ease-out) 55ms backwards;
+  }
+
+  .enter-toolbar {
+    animation: reveal-up 340ms var(--ease-out) 85ms backwards;
+  }
+
+  .enter-thead {
+    animation: reveal-up 320ms var(--ease-out) 105ms backwards;
+  }
+
+  .row-enter {
+    animation: row-cascade 340ms var(--ease-out) backwards;
+    animation-delay: calc(var(--cascade-base, 115ms) + min(var(--row-index, 0), 10) * 24ms);
+  }
+
+  .card-enter {
+    animation: row-cascade 340ms var(--ease-out) backwards;
+    animation-delay: calc(var(--cascade-base, 115ms) + min(var(--row-index, 0), 10) * 26ms);
   }
 
   .animate-swap {
-    animation: soft-swap 300ms var(--ease-out);
+    animation: soft-swap 280ms var(--ease-out) backwards;
   }
 
-  .animate-list {
-    animation: list-swap 280ms var(--ease-out);
+  .animate-cell-change {
+    animation: cell-reveal 280ms var(--ease-out) backwards;
   }
 
   .animate-download-arrow {
-    animation: arrow-download 560ms var(--ease-spring);
+    animation: arrow-download 540ms var(--ease-spring);
   }
 
   .animate-pop {
-    animation: pop-in 260ms var(--ease-spring);
+    animation: pop-in 240ms var(--ease-spring);
   }
 
   .animate-theme-icon {
-    animation: icon-spin-in 320ms var(--ease-spring);
+    animation: icon-spin-in 300ms var(--ease-spring);
   }
 
   .pressable {
@@ -167,7 +216,7 @@
 
   .step-connector-fill {
     transform-origin: left center;
-    transition: transform 400ms var(--ease-out);
+    transition: transform 420ms var(--ease-out);
   }
 
   .step-dot {
@@ -189,6 +238,10 @@
     transition: transform 240ms var(--ease-spring);
   }
 
+  .table-row {
+    transition: background-color 200ms var(--ease-out);
+  }
+
   @media (hover: hover) {
     .cta-download:hover {
       transform: translateY(-1px);
@@ -200,10 +253,6 @@
 
     .clear-btn:hover svg {
       transform: rotate(90deg);
-    }
-
-    .table-row {
-      transition: background-color 180ms var(--ease-out);
     }
   }
 }
