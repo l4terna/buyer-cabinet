@@ -106,7 +106,7 @@ def main():
     pdfmetrics.registerFont(TTFont("Noto", str(args.font_dir / "NotoSans-Regular.ttf")))
     pdfmetrics.registerFont(TTFont("NotoBold", str(args.font_dir / "NotoSans-Bold.ttf")))
 
-    request = json.loads((ROOT / "src/request.json").read_text(encoding="utf-8"))
+    request = json.loads((ROOT / "src/features/request/request.json").read_text(encoding="utf-8"))
     output = ROOT / "public/invoices"
     output.mkdir(parents=True, exist_ok=True)
     processing_stages = ("matching", "ready")

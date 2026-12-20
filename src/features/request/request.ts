@@ -86,3 +86,5 @@ export function money(kopecks: number) {
 export function date(value: string) {
   return dateFormat.format(new Date(value)).replace(/\s*г\.$/, '')
 }
+
+export type RequestView = ReturnType<typeof snapshot>
