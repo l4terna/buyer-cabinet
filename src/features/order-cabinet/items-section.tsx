@@ -1,5 +1,5 @@
 import { MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react'
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { filterOrderLines, type LineFilter, type OrderSnapshot } from '../../domain/order'
 import { ItemCards } from './item-cards'
 import { ItemsTable } from './items-table'
@@ -10,23 +10,9 @@ const FILTER_TABS: readonly { id: LineFilter; label: string }[] = [
   { id: 'pending', label: 'В подборе' },
 ]
 
-type ItemsSectionProps = {
-  snapshot: OrderSnapshot
-  filter: LineFilter
-  onFilterChange: (filter: LineFilter) => void
-  query: string
-  onQueryChange: (query: string) => void
-  sectionRef: React.RefObject<HTMLElement | null>
-}
-
-export function ItemsSection({
-  snapshot,
-  filter,
-  onFilterChange,
-  query,
-  onQueryChange,
-  sectionRef,
-}: ItemsSectionProps) {
+export function ItemsSection({ snapshot }: { snapshot: OrderSnapshot }) {
+  const [filter, setFilter] = useState<LineFilter>('all')
+  const [query, setQuery] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
   const lineRef = useRef<HTMLSpanElement>(null)
@@ -74,7 +60,7 @@ export function ItemsSection({
   const isFiltered = filter !== 'all' || query.trim().length > 0
 
   return (
-    <section ref={sectionRef} aria-label="Товарные позиции заявки" className="mt-7">
+    <section aria-label="Товарные позиции заявки" className="mt-7">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div
           ref={tabsRef}
@@ -95,7 +81,7 @@ export function ItemsSection({
                 key={id}
                 type="button"
                 aria-pressed={active}
-                onClick={() => onFilterChange(id)}
+                onClick={() => setFilter(id)}
                 className={`pressable flex items-center gap-1.5 pb-3 text-sm font-medium whitespace-nowrap ${
                   active ? 'text-ink' : 'text-ink-muted hover:text-ink'
                 }`}
@@ -123,10 +109,10 @@ export function ItemsSection({
             ref={inputRef}
             type="search"
             value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
+            onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
-                onQueryChange('')
+                setQuery('')
                 inputRef.current?.blur()
               }
             }}
@@ -138,7 +124,7 @@ export function ItemsSection({
             <button
               type="button"
               onClick={() => {
-                onQueryChange('')
+                setQuery('')
                 inputRef.current?.focus()
               }}
               aria-label="Очистить поиск"
@@ -156,7 +142,7 @@ export function ItemsSection({
 
       {visible.length > 0 ? (
         <>
-          <ItemsTable lines={visible} snapshot={snapshot} isFiltered={isFiltered} />
+          <ItemsTable lines={visible} />
           <ItemCards lines={visible} />
         </>
       ) : (
@@ -172,8 +158,8 @@ export function ItemsSection({
             <button
               type="button"
               onClick={() => {
-                onFilterChange('all')
-                onQueryChange('')
+                setFilter('all')
+                setQuery('')
               }}
               className="mt-3 text-xs font-medium text-ink underline underline-offset-3"
             >

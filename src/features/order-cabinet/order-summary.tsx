@@ -8,30 +8,53 @@ import {
   type OrderSnapshot,
   type ProcessingStage,
 } from '../../domain/order'
-import { CopyButton } from '../../shared/ui/copy-button'
+import { useCopy } from '../../shared/hooks/use-copy'
 
 type OrderSummaryProps = {
   snapshot: OrderSnapshot
   onStageSelect: (stage: ProcessingStage) => void
-  onShowPending: () => void
 }
 
-export function OrderSummary({ snapshot, onStageSelect, onShowPending }: OrderSummaryProps) {
+function CopyableValue({
+  label,
+  value,
+  mono = false,
+}: {
+  label?: string
+  value: string
+  mono?: boolean
+}) {
+  const { copied, copy } = useCopy()
+
+  return (
+    <button
+      type="button"
+      onClick={() => void copy(value)}
+      title={copied ? 'Скопировано' : `Скопировать ${label ?? value}`}
+      className="pressable inline-flex items-center gap-1 rounded px-1 -mx-1 hover:bg-subtle"
+    >
+      {label && <span className="text-ink-muted">{label}</span>}
+      <span className={mono ? 'tabular font-mono text-xs text-ink' : 'text-ink-secondary hover:text-ink'}>
+        {value}
+      </span>
+      {copied && <CheckIcon size={12} weight="bold" className="animate-pop text-ink" />}
+    </button>
+  )
+}
+
+export function OrderSummary({ snapshot, onStageSelect }: OrderSummaryProps) {
   const { stage, stageMeta, payer, invoice, matchedCount, pendingCount, totalCount, totalKopecks } =
     snapshot
   const [downloadCount, setDownloadCount] = useState(0)
 
   return (
     <section aria-label="Сводка по заявке" className="animate-enter">
-      {/* Row 1: Order identity + Payer on left, Total + PDF action on right */}
+      {/* Row 1: Order & Payer on left, Total & Invoice PDF on right */}
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h1 className="tabular text-[28px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[32px]">
-              Заявка № {snapshot.number}
-            </h1>
-            <CopyButton value={snapshot.number} label="номер заявки" />
-          </div>
+          <h1 className="tabular text-[28px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[32px]">
+            Заявка № {snapshot.number}
+          </h1>
 
           <dl className="mt-2.5 flex flex-col gap-1 text-[13px] text-ink-secondary">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
@@ -42,15 +65,17 @@ export function OrderSummary({ snapshot, onStageSelect, onShowPending }: OrderSu
               <span aria-hidden="true" className="text-line-strong">
                 ·
               </span>
-              <div className="inline-flex items-center gap-1">
-                <dt className="text-ink-muted">ИНН</dt>
-                <dd className="tabular font-mono text-xs text-ink">{payer.inn}</dd>
-                <CopyButton value={payer.inn} label="ИНН" />
+              <div>
+                <dt className="sr-only">ИНН</dt>
+                <dd>
+                  <CopyableValue label="ИНН" value={payer.inn} mono />
+                </dd>
               </div>
-              <div className="inline-flex items-center gap-1">
-                <dt className="text-ink-muted">КПП</dt>
-                <dd className="tabular font-mono text-xs text-ink">{payer.kpp}</dd>
-                <CopyButton value={payer.kpp} label="КПП" />
+              <div>
+                <dt className="sr-only">КПП</dt>
+                <dd>
+                  <CopyableValue label="КПП" value={payer.kpp} mono />
+                </dd>
               </div>
             </div>
 
@@ -62,14 +87,11 @@ export function OrderSummary({ snapshot, onStageSelect, onShowPending }: OrderSu
               <span aria-hidden="true" className="text-line-strong">
                 ·
               </span>
-              <div className="inline-flex items-center gap-1">
+              <div>
                 <dt className="sr-only">Email</dt>
                 <dd>
-                  <a href={`mailto:${payer.email}`} className="hover:text-ink">
-                    {payer.email}
-                  </a>
+                  <CopyableValue value={payer.email} />
                 </dd>
-                <CopyButton value={payer.email} label="email" />
               </div>
             </div>
           </dl>
@@ -85,24 +107,13 @@ export function OrderSummary({ snapshot, onStageSelect, onShowPending }: OrderSu
               <div className="text-xl font-medium text-ink-muted">Идёт расчёт</div>
             )}
 
-            <div className="mt-1 text-xs text-ink-muted">
-              {pendingCount > 0 && matchedCount > 0 ? (
-                <span>
-                  {matchedCount} из {totalCount} позиций ·{' '}
-                  <button
-                    type="button"
-                    onClick={onShowPending}
-                    className="text-pending-ink underline decoration-current/40 underline-offset-2 hover:decoration-current"
-                  >
-                    {pendingCount} в подборе, сумма изменится
-                  </button>
-                </span>
-              ) : matchedCount === 0 ? (
-                <span>Позиций в заявке: {totalCount}</span>
-              ) : (
-                <span>Итого по {totalCount} позициям</span>
-              )}
-            </div>
+            <p className="mt-1 text-xs text-ink-muted">
+              {pendingCount > 0 && matchedCount > 0
+                ? `Предварительно · ${matchedCount} из ${totalCount} позиций`
+                : matchedCount === 0
+                  ? `${totalCount} позиций в подборе`
+                  : `Итого · все ${totalCount} позиций`}
+            </p>
           </div>
 
           {invoice ? (
@@ -129,12 +140,12 @@ export function OrderSummary({ snapshot, onStageSelect, onShowPending }: OrderSu
         </div>
       </div>
 
-      {/* Row 2: Clean inline lifecycle pipeline + orthogonal payment status */}
+      {/* Row 2: Single interactive lifecycle stepper + separate payment status */}
       <div className="mt-7 border-y border-line py-4">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <ol
             aria-label="Этапы обработки заявки"
-            className="flex flex-wrap items-center gap-x-2 gap-y-2 text-[13px]"
+            className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[13px]"
           >
             {PROCESSING_STAGES.map((stepId, index) => {
               const visual = getStepVisualState(stepId, stage)
@@ -146,17 +157,17 @@ export function OrderSummary({ snapshot, onStageSelect, onShowPending }: OrderSu
                 <li
                   key={stepId}
                   aria-current={isCurrent ? 'step' : undefined}
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-1.5"
                 >
                   <button
                     type="button"
                     onClick={() => onStageSelect(stepId)}
-                    className={`pressable inline-flex items-center gap-1.5 rounded-md py-0.5 text-left ${
+                    className={`pressable inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-left ${
                       isCurrent
-                        ? 'font-semibold text-ink'
+                        ? 'bg-subtle font-semibold text-ink'
                         : isComplete
-                          ? 'text-ink-secondary hover:text-ink'
-                          : 'text-ink-muted hover:text-ink-secondary'
+                          ? 'text-ink-secondary hover:bg-subtle/70 hover:text-ink'
+                          : 'text-ink-muted hover:bg-subtle/70 hover:text-ink-secondary'
                     }`}
                   >
                     <span
@@ -172,7 +183,7 @@ export function OrderSummary({ snapshot, onStageSelect, onShowPending }: OrderSu
                   </button>
 
                   {index < PROCESSING_STAGES.length - 1 && (
-                    <span aria-hidden="true" className="h-px w-4 bg-line-strong sm:w-6" />
+                    <span aria-hidden="true" className="h-px w-3 bg-line-strong sm:w-5" />
                   )}
                 </li>
               )

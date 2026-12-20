@@ -1,17 +1,10 @@
-import {
-  formatEtaParts,
-  formatRubles,
-  type OrderLine,
-  type OrderSnapshot,
-} from '../../domain/order'
+import { formatEtaParts, formatRubles, type OrderLine } from '../../domain/order'
 
 type ItemsTableProps = {
   lines: readonly OrderLine[]
-  snapshot: OrderSnapshot
-  isFiltered: boolean
 }
 
-export function ItemsTable({ lines, snapshot, isFiltered }: ItemsTableProps) {
+export function ItemsTable({ lines }: ItemsTableProps) {
   return (
     <div className="hidden overflow-x-auto md:block">
       <table className="w-full border-collapse text-left text-sm">
@@ -41,7 +34,7 @@ export function ItemsTable({ lines, snapshot, isFiltered }: ItemsTableProps) {
           </tr>
         </thead>
 
-        <tbody className="divide-y divide-line">
+        <tbody className="divide-y divide-line border-b border-line">
           {lines.map((line) => {
             const isPending = line.status === 'pending'
             const eta = line.offer?.shippingEta ? formatEtaParts(line.offer.shippingEta) : null
@@ -121,29 +114,6 @@ export function ItemsTable({ lines, snapshot, isFiltered }: ItemsTableProps) {
             )
           })}
         </tbody>
-
-        <tfoot>
-          <tr className="border-t border-line">
-            <td colSpan={4} className="py-4 pr-4 pl-3 text-xs text-ink-muted">
-              {isFiltered
-                ? `Показано ${lines.length} из ${snapshot.totalCount} · итог указан по всей заявке`
-                : snapshot.pendingCount > 0 && snapshot.matchedCount > 0
-                  ? `Оценено ${snapshot.matchedCount} из ${snapshot.totalCount} позиций`
-                  : `Всего позиций: ${snapshot.totalCount}`}
-            </td>
-            <td colSpan={2} className="py-4 pr-4 text-right">
-              <span className="mr-3 text-xs text-ink-muted">
-                {snapshot.pendingCount > 0 && snapshot.matchedCount > 0
-                  ? 'Предварительно'
-                  : 'Итого'}
-              </span>
-              <span className="tabular text-base font-semibold text-ink">
-                {snapshot.matchedCount > 0 ? formatRubles(snapshot.totalKopecks) : '—'}
-              </span>
-            </td>
-            <td className="py-4 pr-3" />
-          </tr>
-        </tfoot>
       </table>
     </div>
   )
