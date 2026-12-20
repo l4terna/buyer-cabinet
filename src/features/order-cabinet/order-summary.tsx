@@ -73,9 +73,15 @@ export function OrderSummary({ snapshot, onStageSelect }: OrderSummaryProps) {
     }
 
     sync()
+    const raf = requestAnimationFrame(() => {
+      pill.dataset.ready = 'true'
+    })
     const observer = new ResizeObserver(sync)
     observer.observe(list)
-    return () => observer.disconnect()
+    return () => {
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+    }
   }, [stage])
 
   const activeIndex = PROCESSING_STAGES.indexOf(stage)

@@ -37,9 +37,15 @@ export function ItemsSection({ snapshot }: { snapshot: OrderSnapshot }) {
     }
 
     sync()
+    const raf = requestAnimationFrame(() => {
+      indicator.dataset.ready = 'true'
+    })
     const observer = new ResizeObserver(sync)
     observer.observe(container)
-    return () => observer.disconnect()
+    return () => {
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+    }
   }, [filter, counts.all, counts.matched, counts.pending])
 
   useEffect(() => {

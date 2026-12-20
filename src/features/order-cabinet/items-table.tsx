@@ -13,28 +13,28 @@ export function ItemsTable({ lines, cascadeKey, isInitialLoad }: ItemsTableProps
 
   return (
     <div className="hidden overflow-x-auto md:block">
-      <table className="w-full border-collapse text-left text-sm">
+      <table className="w-full border-separate border-spacing-0 text-left text-sm">
         <thead className="enter-thead">
-          <tr className="border-y border-line bg-subtle/80 text-xs font-medium text-ink-muted">
-            <th scope="col" className="w-10 py-2.5 pr-2 pl-3 font-medium">
+          <tr className="bg-subtle/80 text-xs font-medium text-ink-muted">
+            <th scope="col" className="w-10 border-y border-line py-2.5 pr-2 pl-3 font-medium">
               №
             </th>
-            <th scope="col" className="w-[30%] py-2.5 pr-6 font-medium">
+            <th scope="col" className="w-[30%] border-y border-line py-2.5 pr-6 font-medium">
               В заявке
             </th>
-            <th scope="col" className="w-[32%] py-2.5 pr-6 font-medium">
+            <th scope="col" className="w-[32%] border-y border-line py-2.5 pr-6 font-medium">
               Предложение поставщика
             </th>
-            <th scope="col" className="w-[8%] py-2.5 pr-4 text-right font-medium">
+            <th scope="col" className="w-[8%] border-y border-line py-2.5 pr-4 text-right font-medium">
               Кол-во
             </th>
-            <th scope="col" className="w-[10%] py-2.5 pr-4 text-right font-medium">
+            <th scope="col" className="w-[10%] border-y border-line py-2.5 pr-4 text-right font-medium">
               Цена
             </th>
-            <th scope="col" className="w-[11%] py-2.5 pr-4 text-right font-medium">
+            <th scope="col" className="w-[11%] border-y border-line py-2.5 pr-4 text-right font-medium">
               Сумма
             </th>
-            <th scope="col" className="w-[10%] py-2.5 pr-3 text-right font-medium">
+            <th scope="col" className="w-[10%] border-y border-line py-2.5 pr-3 text-right font-medium">
               Отгрузка
             </th>
           </tr>
@@ -43,7 +43,6 @@ export function ItemsTable({ lines, cascadeKey, isInitialLoad }: ItemsTableProps
         <tbody
           key={cascadeKey}
           style={{ '--cascade-base': cascadeBase } as CSSProperties}
-          className="divide-y divide-line border-b border-line"
         >
           {lines.map((line, index) => {
             const isPending = line.status === 'pending'
@@ -56,15 +55,15 @@ export function ItemsTable({ lines, cascadeKey, isInitialLoad }: ItemsTableProps
                 style={{ '--row-index': index } as CSSProperties}
                 className={`row-enter table-row ${isPending ? 'bg-hover' : 'hover:bg-hover'}`}
               >
-                <td className="tabular py-3.5 pr-2 pl-3 align-top font-mono text-xs text-ink-muted">
+                <td className="tabular border-b border-line py-3.5 pr-2 pl-3 align-top font-mono text-xs text-ink-muted">
                   {String(line.id).padStart(2, '0')}
                 </td>
 
-                <td className="py-3.5 pr-6 align-top font-medium leading-snug text-ink">
+                <td className="border-b border-line py-3.5 pr-6 align-top font-medium leading-snug text-ink">
                   {line.clientName}
                 </td>
 
-                <td className="py-3.5 pr-6 align-top leading-snug">
+                <td className="border-b border-line py-3.5 pr-6 align-top leading-snug">
                   <div key={offerKey} className={cellAnimClass}>
                     {line.offer ? (
                       <div>
@@ -87,11 +86,11 @@ export function ItemsTable({ lines, cascadeKey, isInitialLoad }: ItemsTableProps
                   </div>
                 </td>
 
-                <td className="tabular py-3.5 pr-4 text-right align-top whitespace-nowrap text-ink">
+                <td className="tabular border-b border-line py-3.5 pr-4 text-right align-top whitespace-nowrap text-ink">
                   {line.quantity} {line.unit}
                 </td>
 
-                <td className="tabular py-3.5 pr-4 text-right align-top whitespace-nowrap text-ink-secondary">
+                <td className="tabular border-b border-line py-3.5 pr-4 text-right align-top whitespace-nowrap text-ink-secondary">
                   <div key={offerKey} className={cellAnimClass}>
                     {line.offer ? (
                       formatRubles(line.offer.unitPriceKopecks)
@@ -103,7 +102,7 @@ export function ItemsTable({ lines, cascadeKey, isInitialLoad }: ItemsTableProps
                   </div>
                 </td>
 
-                <td className="tabular py-3.5 pr-4 text-right align-top whitespace-nowrap">
+                <td className="tabular border-b border-line py-3.5 pr-4 text-right align-top whitespace-nowrap">
                   <div key={offerKey} className={cellAnimClass}>
                     {line.lineTotalKopecks !== null ? (
                       <span className="font-semibold text-ink">
@@ -117,7 +116,7 @@ export function ItemsTable({ lines, cascadeKey, isInitialLoad }: ItemsTableProps
                   </div>
                 </td>
 
-                <td className="py-3.5 pr-3 text-right align-top">
+                <td className="border-b border-line py-3.5 pr-3 text-right align-top">
                   <div key={offerKey} className={cellAnimClass}>
                     {eta ? (
                       <div className="inline-flex flex-col items-end text-xs leading-snug">

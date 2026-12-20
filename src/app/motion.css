@@ -200,13 +200,13 @@
     transition-duration: 90ms;
   }
 
-  .tab-underline {
+  .tab-underline[data-ready='true'] {
     transition:
       transform 340ms var(--ease-out),
       width 340ms var(--ease-out);
   }
 
-  .step-pill {
+  .step-pill[data-ready='true'] {
     transition:
       transform 360ms var(--ease-out),
       width 360ms var(--ease-out),
