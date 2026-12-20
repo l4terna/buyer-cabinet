@@ -16,7 +16,9 @@ export function CabinetHeader() {
           title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
           className="pressable grid size-8 place-items-center rounded-lg text-ink-muted hover:bg-subtle hover:text-ink"
         >
-          {theme === 'dark' ? <SunIcon size={16} /> : <MoonIcon size={16} />}
+          <span key={theme} className="animate-theme-icon grid place-items-center">
+            {theme === 'dark' ? <SunIcon size={16} /> : <MoonIcon size={16} />}
+          </span>
         </button>
       </div>
     </header>

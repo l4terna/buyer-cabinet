@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 export type Theme = 'light' | 'dark'
 
@@ -17,6 +17,7 @@ function readInitialTheme(): Theme {
 
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(readInitialTheme)
+  const timerRef = useRef<number | null>(null)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -27,8 +28,20 @@ export function useTheme() {
     }
   }, [theme])
 
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    }
+  }, [])
+
   const toggleTheme = useCallback(() => {
+    const root = document.documentElement
+    root.dataset.themeSwitching = 'true'
     setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => {
+      delete root.dataset.themeSwitching
+    }, 320)
   }, [])
 
   return { theme, toggleTheme }

@@ -31,7 +31,7 @@ export function OrderCabinetPage() {
 
       <CabinetHeader />
 
-      <main id="main" key={stage} className="mx-auto max-w-[1120px] px-4 pt-8 pb-12 sm:px-6 sm:pt-10">
+      <main id="main" className="mx-auto max-w-[1120px] px-4 pt-8 pb-12 sm:px-6 sm:pt-10">
         <OrderSummary snapshot={snapshot} onStageSelect={handleStageChange} />
         <ItemsSection snapshot={snapshot} />
       </main>

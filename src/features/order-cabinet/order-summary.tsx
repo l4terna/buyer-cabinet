@@ -1,5 +1,5 @@
 import { CheckIcon, DownloadSimpleIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   formatRubles,
   getStepVisualState,
@@ -8,6 +8,7 @@ import {
   type OrderSnapshot,
   type ProcessingStage,
 } from '../../domain/order'
+import { useAnimatedNumber } from '../../shared/hooks/use-animated-number'
 import { useCopy } from '../../shared/hooks/use-copy'
 
 type OrderSummaryProps = {
@@ -34,7 +35,11 @@ function CopyableValue({
       className="pressable inline-flex items-center gap-1 rounded px-1 -mx-1 hover:bg-subtle"
     >
       {label && <span className="text-ink-muted">{label}</span>}
-      <span className={mono ? 'tabular font-mono text-xs text-ink' : 'text-ink-secondary hover:text-ink'}>
+      <span
+        className={
+          mono ? 'tabular font-mono text-xs text-ink' : 'text-ink-secondary hover:text-ink'
+        }
+      >
         {value}
       </span>
       {copied && <CheckIcon size={12} weight="bold" className="animate-pop text-ink" />}
@@ -46,6 +51,34 @@ export function OrderSummary({ snapshot, onStageSelect }: OrderSummaryProps) {
   const { stage, stageMeta, payer, invoice, matchedCount, pendingCount, totalCount, totalKopecks } =
     snapshot
   const [downloadCount, setDownloadCount] = useState(0)
+  const animatedTotal = useAnimatedNumber(totalKopecks, 340)
+
+  const stepperRef = useRef<HTMLOListElement>(null)
+  const pillRef = useRef<HTMLSpanElement>(null)
+
+  useLayoutEffect(() => {
+    const list = stepperRef.current
+    const pill = pillRef.current
+    if (!list || !pill) return
+
+    const sync = () => {
+      const activeButton = list.querySelector<HTMLElement>('[aria-current="step"] button')
+      if (!activeButton) return
+      const listRect = list.getBoundingClientRect()
+      const btnRect = activeButton.getBoundingClientRect()
+      pill.style.width = `${btnRect.width}px`
+      pill.style.height = `${btnRect.height}px`
+      pill.style.transform = `translate(${btnRect.left - listRect.left}px, ${btnRect.top - listRect.top}px)`
+      pill.style.opacity = '1'
+    }
+
+    sync()
+    const observer = new ResizeObserver(sync)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [stage])
+
+  const activeIndex = PROCESSING_STAGES.indexOf(stage)
 
   return (
     <section aria-label="Сводка по заявке" className="animate-enter">
@@ -101,13 +134,13 @@ export function OrderSummary({ snapshot, onStageSelect }: OrderSummaryProps) {
           <div className="lg:text-right">
             {matchedCount > 0 ? (
               <div className="tabular text-[28px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[32px]">
-                {formatRubles(totalKopecks)}
+                {formatRubles(animatedTotal)}
               </div>
             ) : (
-              <div className="text-xl font-medium text-ink-muted">Идёт расчёт</div>
+              <div className="animate-swap text-xl font-medium text-ink-muted">Идёт расчёт</div>
             )}
 
-            <p className="mt-1 text-xs text-ink-muted">
+            <p key={`${matchedCount}-${pendingCount}`} className="animate-swap mt-1 text-xs text-ink-muted">
               {pendingCount > 0 && matchedCount > 0
                 ? `Предварительно · ${matchedCount} из ${totalCount} позиций`
                 : matchedCount === 0
@@ -122,7 +155,7 @@ export function OrderSummary({ snapshot, onStageSelect }: OrderSummaryProps) {
               download={invoice.filename}
               onClick={() => setDownloadCount((count) => count + 1)}
               title={`Скачать ${invoice.filename} (${invoice.number})`}
-              className="pressable inline-flex h-11 items-center gap-2.5 rounded-lg bg-cta px-4 text-sm font-medium whitespace-nowrap text-cta-ink hover:bg-cta-hover"
+              className="cta-download inline-flex h-11 items-center gap-2.5 rounded-lg bg-cta px-4 text-sm font-medium whitespace-nowrap text-cta-ink hover:bg-cta-hover"
             >
               <span>Скачать счёт</span>
               <span
@@ -133,7 +166,7 @@ export function OrderSummary({ snapshot, onStageSelect }: OrderSummaryProps) {
               </span>
             </a>
           ) : (
-            <span className="inline-flex h-11 items-center rounded-lg border border-line px-4 text-sm text-ink-muted">
+            <span className="animate-swap inline-flex h-11 items-center rounded-lg border border-line px-4 text-sm text-ink-muted">
               Счёт готовится
             </span>
           )}
@@ -144,53 +177,72 @@ export function OrderSummary({ snapshot, onStageSelect }: OrderSummaryProps) {
       <div className="mt-7 border-y border-line py-4">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <ol
+            ref={stepperRef}
             aria-label="Этапы обработки заявки"
-            className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[13px]"
+            className="relative flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[13px]"
           >
+            <span
+              ref={pillRef}
+              aria-hidden="true"
+              className="step-pill pointer-events-none absolute top-0 left-0 rounded-md bg-subtle opacity-0"
+            />
             {PROCESSING_STAGES.map((stepId, index) => {
               const visual = getStepVisualState(stepId, stage)
               const meta = STAGE_METADATA[stepId]
               const isCurrent = visual === 'current'
               const isComplete = visual === 'complete'
+              const connectorFilled = index < activeIndex
 
               return (
                 <li
                   key={stepId}
                   aria-current={isCurrent ? 'step' : undefined}
-                  className="flex items-center gap-1.5"
+                  className="relative z-10 flex items-center gap-1.5"
                 >
                   <button
                     type="button"
                     onClick={() => onStageSelect(stepId)}
                     className={`pressable inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-left ${
                       isCurrent
-                        ? 'bg-subtle font-semibold text-ink'
+                        ? 'font-semibold text-ink'
                         : isComplete
-                          ? 'text-ink-secondary hover:bg-subtle/70 hover:text-ink'
-                          : 'text-ink-muted hover:bg-subtle/70 hover:text-ink-secondary'
+                          ? 'text-ink-secondary hover:text-ink'
+                          : 'text-ink-muted hover:text-ink-secondary'
                     }`}
                   >
                     <span
-                      className={`tabular grid size-4.5 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${
+                      className={`step-dot tabular grid size-4.5 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${
                         isComplete || isCurrent
                           ? 'bg-cta text-cta-ink'
                           : 'border border-line-strong text-ink-muted'
                       }`}
                     >
-                      {isComplete ? <CheckIcon size={10} weight="bold" /> : index + 1}
+                      {isComplete ? (
+                        <CheckIcon size={10} weight="bold" className="animate-pop" />
+                      ) : (
+                        index + 1
+                      )}
                     </span>
                     <span>{meta.label}</span>
                   </button>
 
                   {index < PROCESSING_STAGES.length - 1 && (
-                    <span aria-hidden="true" className="h-px w-3 bg-line-strong sm:w-5" />
+                    <span
+                      aria-hidden="true"
+                      className="relative h-px w-3 overflow-hidden bg-line sm:w-5"
+                    >
+                      <span
+                        className="step-connector-fill absolute inset-0 bg-ink"
+                        style={{ transform: `scaleX(${connectorFilled ? 1 : 0})` }}
+                      />
+                    </span>
                   )}
                 </li>
               )
             })}
           </ol>
 
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+          <div key={stage} className="animate-swap flex flex-wrap items-center gap-2 text-[13px]">
             {invoice && (
               <>
                 <span className="tabular font-mono text-xs text-ink-muted">
@@ -204,7 +256,7 @@ export function OrderSummary({ snapshot, onStageSelect }: OrderSummaryProps) {
             <span className="inline-flex items-center gap-1.5 font-medium text-ink">
               <span
                 aria-hidden="true"
-                className={`size-1.5 rounded-full ${
+                className={`size-1.5 rounded-full transition-colors duration-300 ${
                   stageMeta.paymentState === 'paid'
                     ? 'bg-paid-dot'
                     : stageMeta.paymentState === 'not_issued'
@@ -217,7 +269,9 @@ export function OrderSummary({ snapshot, onStageSelect }: OrderSummaryProps) {
           </div>
         </div>
 
-        <p className="mt-2.5 text-[13px] text-ink-secondary">{stageMeta.currentStateText}</p>
+        <p key={stage} className="animate-swap mt-2.5 text-[13px] text-ink-secondary">
+          {stageMeta.currentStateText}
+        </p>
       </div>
     </section>
   )

@@ -42,7 +42,7 @@ export function ItemsTable({ lines }: ItemsTableProps) {
             return (
               <tr
                 key={line.id}
-                className={`transition-colors ${isPending ? 'bg-hover' : 'hover:bg-hover'}`}
+                className={`table-row ${isPending ? 'bg-hover' : 'hover:bg-hover'}`}
               >
                 <td className="tabular py-3.5 pr-2 pl-3 align-top font-mono text-xs text-ink-muted">
                   {String(line.id).padStart(2, '0')}

@@ -118,7 +118,7 @@ export function ItemsSection({ snapshot }: { snapshot: OrderSnapshot }) {
             }}
             aria-label="Поиск по названию или артикулу"
             placeholder="Поиск по названию или SKU"
-            className="h-8.5 w-full rounded-lg border border-line bg-canvas pr-8 pl-8 text-[13px] text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none"
+            className="search-input h-8.5 w-full rounded-lg border border-line bg-canvas pr-8 pl-8 text-[13px] text-ink placeholder:text-ink-muted focus:border-ink focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--ink-primary)_8%,transparent)] focus:outline-none"
           />
           {query && (
             <button
@@ -128,7 +128,7 @@ export function ItemsSection({ snapshot }: { snapshot: OrderSnapshot }) {
                 inputRef.current?.focus()
               }}
               aria-label="Очистить поиск"
-              className="pressable absolute top-1.5 right-1.5 grid size-5.5 place-items-center rounded text-ink-muted hover:text-ink"
+              className="clear-btn animate-pop pressable absolute top-1.5 right-1.5 grid size-5.5 place-items-center rounded text-ink-muted hover:text-ink"
             >
               <XIcon size={13} />
             </button>
@@ -141,12 +141,12 @@ export function ItemsSection({ snapshot }: { snapshot: OrderSnapshot }) {
       </span>
 
       {visible.length > 0 ? (
-        <>
+        <div key={`${snapshot.stage}-${filter}`} className="animate-list">
           <ItemsTable lines={visible} />
           <ItemCards lines={visible} />
-        </>
+        </div>
       ) : (
-        <div className="border-y border-line py-12 text-center text-sm text-ink-muted">
+        <div key={`${snapshot.stage}-${filter}-empty`} className="animate-swap border-y border-line py-12 text-center text-sm text-ink-muted">
           <p>
             {query.trim()
               ? 'Ничего не найдено'
